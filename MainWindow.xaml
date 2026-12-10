@@ -11,7 +11,6 @@
 
     <Grid Margin="20">
 
-        <!-- Окно авторизации -->
         <Border x:Name="LoginPanel"
                 Width="320"
                 Padding="25"
@@ -55,7 +54,6 @@
             </StackPanel>
         </Border>
 
-        <!-- Раздел клиента -->
         <Border x:Name="ClientPanel"
                 Visibility="Collapsed"
                 Background="White"
@@ -86,19 +84,29 @@
                          Padding="8"
                          DisplayMemberPath="DisplayInfo"/>
 
-                <Button Content="Выйти из аккаунта"
-                        Grid.Row="3"
-                        Width="160"
-                        Height="35"
-                        HorizontalAlignment="Right"
-                        Margin="0,15,0,0"
-                        Background="#477FA3"
-                        Foreground="White"
-                        Click="LogoutButton_Click"/>
+                <StackPanel Grid.Row="3"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="0,15,0,0">
+
+                    <Button Content="Обновить список"
+                            Width="150"
+                            Height="35"
+                            Margin="0,0,10,0"
+                            Background="#477FA3"
+                            Foreground="White"
+                            Click="RefreshBooksButton_Click"/>
+
+                    <Button Content="Выйти из аккаунта"
+                            Width="160"
+                            Height="35"
+                            Background="#477FA3"
+                            Foreground="White"
+                            Click="LogoutButton_Click"/>
+                </StackPanel>
             </Grid>
         </Border>
 
-        <!-- Раздел сотрудника -->
         <Border x:Name="EmployeePanel"
                 Visibility="Collapsed"
                 Background="White"
@@ -152,15 +160,26 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <Button Content="Выйти из аккаунта"
-                        Grid.Row="3"
-                        Width="160"
-                        Height="35"
-                        HorizontalAlignment="Right"
-                        Margin="0,15,0,0"
-                        Background="#477FA3"
-                        Foreground="White"
-                        Click="LogoutButton_Click"/>
+                <StackPanel Grid.Row="3"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="0,15,0,0">
+
+                    <Button Content="Управление книгами"
+                            Width="160"
+                            Height="35"
+                            Margin="0,0,10,0"
+                            Background="#477FA3"
+                            Foreground="White"
+                            Click="ManageBooksButton_Click"/>
+
+                    <Button Content="Выйти из аккаунта"
+                            Width="160"
+                            Height="35"
+                            Background="#477FA3"
+                            Foreground="White"
+                            Click="LogoutButton_Click"/>
+                </StackPanel>
             </Grid>
         </Border>
 

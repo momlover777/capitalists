@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿
+using System.Collections.Generic;
 
 namespace LibraryAuth
 {
@@ -83,8 +84,8 @@ namespace LibraryAuth
         }
     }
 
-    public class Books
+    public static class BooksStorage
     {
-        public List<Book> Items { get; set; } = new List<Book>();
+        public static List<Book> Items { get; set; } = new List<Book>();
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿
+using System.Collections.Generic;
 using System.Windows;
 
 namespace LibraryAuth
@@ -6,7 +7,6 @@ namespace LibraryAuth
     public partial class MainWindow : Window
     {
         List<User> users = new List<User>();
-        Books library = new Books();
 
         public MainWindow()
         {
@@ -17,14 +17,16 @@ namespace LibraryAuth
             users.Add(new Client("client", "1234", "Иванов Иван"));
             users.Add(new Employee("employee", "5678", "Петров Петр", department));
 
-            library.Items.Add(new Book("Мастер и Маргарита", "М. Булгаков", "Роман", 1967));
-            library.Items.Add(new Book("Преступление и наказание", "Ф. Достоевский", "Роман", 1866));
-            library.Items.Add(new Book("Война и мир", "Л. Толстой", "Роман", 1869));
-            library.Items.Add(new Book("Евгений Онегин", "А. Пушкин", "Поэма", 1833));
-            library.Items.Add(new Book("Отцы и дети", "И. Тургенев", "Роман", 1862));
+            if (BooksStorage.Items.Count == 0)
+            {
+                BooksStorage.Items.Add(new Book("Мастер и Маргарита", "М. Булгаков", "Роман", 1967));
+                BooksStorage.Items.Add(new Book("Преступление и наказание", "Ф. Достоевский", "Роман", 1866));
+                BooksStorage.Items.Add(new Book("Война и мир", "Л. Толстой", "Роман", 1869));
+                BooksStorage.Items.Add(new Book("Евгений Онегин", "А. Пушкин", "Поэма", 1833));
+                BooksStorage.Items.Add(new Book("Отцы и дети", "И. Тургенев", "Роман", 1862));
+            }
 
-            ClientBooksList.ItemsSource = library.Items;
-            EmployeeBooksGrid.ItemsSource = library.Items;
+            RefreshBooks();
 
             ShowLogin();
         }
@@ -54,6 +56,7 @@ namespace LibraryAuth
             if (currentUser is Client)
             {
                 ClientNameText.Text = "Клиент: " + currentUser.FullName;
+                RefreshBooks();
                 ShowClient();
             }
             else if (currentUser is Employee employee)
@@ -62,8 +65,33 @@ namespace LibraryAuth
                     "Сотрудник: " + employee.FullName +
                     " | Подразделение: " + employee.Department.Name;
 
+                RefreshBooks();
                 ShowEmployee();
             }
+        }
+
+        private void RefreshBooks()
+        {
+            ClientBooksList.ItemsSource = null;
+            ClientBooksList.ItemsSource = BooksStorage.Items;
+
+            EmployeeBooksGrid.ItemsSource = null;
+            EmployeeBooksGrid.ItemsSource = BooksStorage.Items;
+        }
+
+        private void RefreshBooksButton_Click(object sender, RoutedEventArgs e)
+        {
+            RefreshBooks();
+            MessageBox.Show("Список книг обновлён.");
+        }
+
+        private void ManageBooksButton_Click(object sender, RoutedEventArgs e)
+        {
+            BookManagementWindow window = new BookManagementWindow();
+            window.Owner = this;
+            window.ShowDialog();
+
+            RefreshBooks();
         }
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
