@@ -1,4 +1,5 @@
 ﻿
+using System;
 using System.Collections.Generic;
 using System.Windows;
 
@@ -17,18 +18,47 @@ namespace LibraryAuth
             users.Add(new Client("client", "1234", "Иванов Иван"));
             users.Add(new Employee("employee", "5678", "Петров Петр", department));
 
-            if (BooksStorage.Items.Count == 0)
-            {
-                BooksStorage.Items.Add(new Book("Мастер и Маргарита", "М. Булгаков", "Роман", 1967));
-                BooksStorage.Items.Add(new Book("Преступление и наказание", "Ф. Достоевский", "Роман", 1866));
-                BooksStorage.Items.Add(new Book("Война и мир", "Л. Толстой", "Роман", 1869));
-                BooksStorage.Items.Add(new Book("Евгений Онегин", "А. Пушкин", "Поэма", 1833));
-                BooksStorage.Items.Add(new Book("Отцы и дети", "И. Тургенев", "Роман", 1862));
-            }
+            LoadLibrary();
 
             RefreshBooks();
 
             ShowLogin();
+        }
+
+        private void LoadLibrary()
+        {
+            try
+            {
+                List<Book> savedBooks = FileManager.LoadBooks();
+
+                if (savedBooks != null && savedBooks.Count > 0)
+                {
+                    BooksStorage.Items = savedBooks;
+                }
+                else
+                {
+                    AddDefaultBooks();
+                    FileManager.SaveBooks(BooksStorage.Items);
+                }
+            }
+            catch (Exception ex)
+            {
+                AddDefaultBooks();
+
+                MessageBox.Show(
+                    "Не удалось загрузить данные из файла: " + ex.Message);
+            }
+        }
+
+        private void AddDefaultBooks()
+        {
+            BooksStorage.Items.Clear();
+
+            BooksStorage.Items.Add(new Book("Мастер и Маргарита", "М. Булгаков", "Роман", 1967));
+            BooksStorage.Items.Add(new Book("Преступление и наказание", "Ф. Достоевский", "Роман", 1866));
+            BooksStorage.Items.Add(new Book("Война и мир", "Л. Толстой", "Роман", 1869));
+            BooksStorage.Items.Add(new Book("Евгений Онегин", "А. Пушкин", "Поэма", 1833));
+            BooksStorage.Items.Add(new Book("Отцы и дети", "И. Тургенев", "Роман", 1862));
         }
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)

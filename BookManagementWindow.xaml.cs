@@ -1,4 +1,5 @@
 ﻿
+using System;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -46,34 +47,40 @@ namespace LibraryAuth
             BooksGrid.Items.Refresh();
             ClearFields();
 
-            MessageBox.Show("Книга добавлена.");
+            MessageBox.Show("Книга добавлена. Нажмите «Сохранить изменения» для записи в файл.");
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            if (BooksGrid.SelectedItem is not Book book)
+            if (BooksGrid.SelectedItem is Book book)
             {
-                MessageBox.Show("Выберите книгу для редактирования.");
-                return;
+                if (string.IsNullOrWhiteSpace(TitleTextBox.Text) ||
+                    string.IsNullOrWhiteSpace(AuthorTextBox.Text) ||
+                    string.IsNullOrWhiteSpace(GenreTextBox.Text) ||
+                    !int.TryParse(YearTextBox.Text, out int year))
+                {
+                    MessageBox.Show("Заполните все поля правильно.");
+                    return;
+                }
+
+                book.Title = TitleTextBox.Text;
+                book.Author = AuthorTextBox.Text;
+                book.Genre = GenreTextBox.Text;
+                book.Year = year;
             }
 
-            if (string.IsNullOrWhiteSpace(TitleTextBox.Text) ||
-                string.IsNullOrWhiteSpace(AuthorTextBox.Text) ||
-                string.IsNullOrWhiteSpace(GenreTextBox.Text) ||
-                !int.TryParse(YearTextBox.Text, out int year))
+            try
             {
-                MessageBox.Show("Заполните все поля правильно.");
-                return;
+                FileManager.SaveBooks(BooksStorage.Items);
+
+                BooksGrid.Items.Refresh();
+
+                MessageBox.Show("Изменения сохранены в файл.");
             }
-
-            book.Title = TitleTextBox.Text;
-            book.Author = AuthorTextBox.Text;
-            book.Genre = GenreTextBox.Text;
-            book.Year = year;
-
-            BooksGrid.Items.Refresh();
-
-            MessageBox.Show("Изменения сохранены.");
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка сохранения: " + ex.Message);
+            }
         }
 
         private void ClearButton_Click(object sender, RoutedEventArgs e)
