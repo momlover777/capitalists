@@ -1,7 +1,7 @@
 ﻿<Window x:Class="LibraryAuth.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Библиотечная система"
+        Title="6u6JIuOTE4HAR CucT3MA"
         Height="550"
         Width="800"
         MinHeight="450"
@@ -51,6 +51,13 @@
                         Foreground="White"
                         FontSize="15"
                         Click="LoginButton_Click"/>
+
+                <Button Content="Регистрация"
+                        Height="35"
+                        Margin="0,10,0,0"
+                        Background="#DCEAF3"
+                        Foreground="#315B78"
+                        Click="RegisterButton_Click"/>
             </StackPanel>
         </Border>
 
@@ -90,15 +97,23 @@
                             Margin="0,15,0,0">
 
                     <Button Content="Обновить список"
-                            Width="150"
+                            Width="140"
                             Height="35"
-                            Margin="0,0,10,0"
+                            Margin="0,0,8,0"
                             Background="#477FA3"
                             Foreground="White"
                             Click="RefreshBooksButton_Click"/>
 
-                    <Button Content="Выйти из аккаунта"
-                            Width="160"
+                    <Button Content="Изменить пароль"
+                            Width="140"
+                            Height="35"
+                            Margin="0,0,8,0"
+                            Background="#477FA3"
+                            Foreground="White"
+                            Click="ChangePasswordButton_Click"/>
+
+                    <Button Content="Выйти"
+                            Width="90"
                             Height="35"
                             Background="#477FA3"
                             Foreground="White"
@@ -166,15 +181,23 @@
                             Margin="0,15,0,0">
 
                     <Button Content="Управление книгами"
-                            Width="160"
+                            Width="150"
                             Height="35"
-                            Margin="0,0,10,0"
+                            Margin="0,0,8,0"
                             Background="#477FA3"
                             Foreground="White"
                             Click="ManageBooksButton_Click"/>
 
-                    <Button Content="Выйти из аккаунта"
-                            Width="160"
+                    <Button Content="Изменить пароль"
+                            Width="140"
+                            Height="35"
+                            Margin="0,0,8,0"
+                            Background="#477FA3"
+                            Foreground="White"
+                            Click="ChangePasswordButton_Click"/>
+
+                    <Button Content="Выйти"
+                            Width="90"
                             Height="35"
                             Background="#477FA3"
                             Foreground="White"

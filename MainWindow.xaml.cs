@@ -8,21 +8,46 @@ namespace LibraryAuth
     public partial class MainWindow : Window
     {
         List<User> users = new List<User>();
+        User currentUser;
 
         public MainWindow()
         {
             InitializeComponent();
 
-            Department department = new Department("Библиотечный отдел");
-
-            users.Add(new Client("client", "1234", "Иванов Иван"));
-            users.Add(new Employee("employee", "5678", "Петров Петр", department));
-
+            LoadUsers();
             LoadLibrary();
-
             RefreshBooks();
 
             ShowLogin();
+        }
+
+        private void LoadUsers()
+        {
+            try
+            {
+                users = AccountFileManager.LoadUsers();
+
+                if (users.Count == 0)
+                {
+                    Department department =
+                        new Department("Библиотечный отдел");
+
+                    users.Add(new Client(
+                        "client", "1234", "Иванов Иван"));
+
+                    users.Add(new Employee(
+                        "employee", "5678", "Петров Петр", department));
+
+                    AccountFileManager.SaveUsers(users);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Ошибка загрузки пользователей: " + ex.Message);
+
+                users = new List<User>();
+            }
         }
 
         private void LoadLibrary()
@@ -46,7 +71,7 @@ namespace LibraryAuth
                 AddDefaultBooks();
 
                 MessageBox.Show(
-                    "Не удалось загрузить данные из файла: " + ex.Message);
+                    "Не удалось загрузить книги: " + ex.Message);
             }
         }
 
@@ -66,7 +91,7 @@ namespace LibraryAuth
             string login = LoginTextBox.Text.Trim();
             string password = PasswordBox.Password;
 
-            User currentUser = null;
+            currentUser = null;
 
             foreach (User user in users)
             {
@@ -100,6 +125,27 @@ namespace LibraryAuth
             }
         }
 
+        private void RegisterButton_Click(object sender, RoutedEventArgs e)
+        {
+            RegisterWindow window = new RegisterWindow(users);
+            window.Owner = this;
+            window.ShowDialog();
+        }
+
+        private void ChangePasswordButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (currentUser == null)
+            {
+                return;
+            }
+
+            ChangePasswordWindow window =
+                new ChangePasswordWindow(currentUser, users);
+
+            window.Owner = this;
+            window.ShowDialog();
+        }
+
         private void RefreshBooks()
         {
             ClientBooksList.ItemsSource = null;
@@ -126,6 +172,7 @@ namespace LibraryAuth
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
+            currentUser = null;
             ShowLogin();
         }
 

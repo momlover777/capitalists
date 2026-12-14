@@ -18,6 +18,16 @@ namespace LibraryAuth
         {
             return Password == password;
         }
+
+        public string GetPassword()
+        {
+            return Password;
+        }
+
+        public void ChangePassword(string newPassword)
+        {
+            Password = newPassword;
+        }
     }
 
     public class User : Account
