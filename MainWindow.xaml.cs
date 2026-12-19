@@ -1,6 +1,6 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 
 namespace LibraryAuth
@@ -59,6 +59,16 @@ namespace LibraryAuth
                 if (savedBooks != null && savedBooks.Count > 0)
                 {
                     BooksStorage.Items = savedBooks;
+
+                    foreach (Book book in BooksStorage.Items)
+                    {
+                        if (book.Quantity < 0)
+                        {
+                            book.Quantity = 0;
+                        }
+                    }
+
+                    FileManager.SaveBooks(BooksStorage.Items);
                 }
                 else
                 {
@@ -159,6 +169,92 @@ namespace LibraryAuth
         {
             RefreshBooks();
             MessageBox.Show("Список книг обновлён.");
+        }
+
+        private void OrderBookButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (ClientBooksList.SelectedItem is not Book book)
+            {
+                MessageBox.Show("Выберите книгу для заказа.");
+                return;
+            }
+
+            if (book.Quantity <= 0)
+            {
+                MessageBox.Show("Этой книги сейчас нет в наличии.");
+                return;
+            }
+
+            List<BookOrder> orders = OrderFileManager.LoadOrders();
+
+            int nextId = orders.Count > 0
+                ? orders.Max(order => order.Id) + 1
+                : 1;
+
+            BookOrder newOrder = new BookOrder
+            {
+                Id = nextId,
+                BookTitle = book.Title,
+                BookAuthor = book.Author,
+                BookYear = book.Year,
+                ClientLogin = currentUser.Login,
+                ClientName = currentUser.FullName,
+                OrderDate = DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+            };
+
+            book.Quantity--;
+
+            orders.Add(newOrder);
+
+            try
+            {
+                FileManager.SaveBooks(BooksStorage.Items);
+                OrderFileManager.SaveOrders(orders);
+
+                RefreshBooks();
+
+                MessageBox.Show("Книга успешно заказана.");
+            }
+            catch (Exception ex)
+            {
+                book.Quantity++;
+
+                MessageBox.Show("Ошибка сохранения заказа: " + ex.Message);
+            }
+        }
+
+        private void AddCopyButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (EmployeeBooksGrid.SelectedItem is not Book book)
+            {
+                MessageBox.Show("Выберите книгу для пополнения.");
+                return;
+            }
+
+            book.Quantity++;
+
+            try
+            {
+                FileManager.SaveBooks(BooksStorage.Items);
+                RefreshBooks();
+
+                MessageBox.Show("Количество экземпляров увеличено на 1.");
+            }
+            catch (Exception ex)
+            {
+                book.Quantity--;
+
+                MessageBox.Show("Ошибка сохранения: " + ex.Message);
+            }
+        }
+
+        private void OrdersButton_Click(object sender, RoutedEventArgs e)
+        {
+            OrdersWindow window = new OrdersWindow();
+            window.Owner = this;
+            window.ShowDialog();
+
+            RefreshBooks();
         }
 
         private void ManageBooksButton_Click(object sender, RoutedEventArgs e)

@@ -1,7 +1,6 @@
-﻿
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
-namespace LibraryAuth
+namespace LibraryAuth   
 {
     public class Account
     {
@@ -76,13 +75,19 @@ namespace LibraryAuth
         public string Author { get; set; }
         public string Genre { get; set; }
         public int Year { get; set; }
+        public int Quantity { get; set; } = 1;
 
         public string DisplayInfo
         {
             get
             {
-                return Title + " — " + Author + " (" + Year + ")";
+                return Title + " — " + Author + " (" + Year +
+                       "), экземпляров: " + Quantity;
             }
+        }
+
+        public Book()
+        {
         }
 
         public Book(string title, string author, string genre, int year)
@@ -91,7 +96,19 @@ namespace LibraryAuth
             Author = author;
             Genre = genre;
             Year = year;
+            Quantity = 1;
         }
+    }
+
+    public class BookOrder
+    {
+        public int Id { get; set; }
+        public string BookTitle { get; set; }
+        public string BookAuthor { get; set; }
+        public int BookYear { get; set; }
+        public string ClientLogin { get; set; }
+        public string ClientName { get; set; }
+        public string OrderDate { get; set; }
     }
 
     public static class BooksStorage

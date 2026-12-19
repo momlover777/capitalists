@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -22,6 +21,7 @@ namespace LibraryAuth
                 AuthorTextBox.Text = book.Author;
                 GenreTextBox.Text = book.Genre;
                 YearTextBox.Text = book.Year.ToString();
+                QuantityTextBox.Text = book.Quantity.ToString();
             }
         }
 
@@ -30,9 +30,11 @@ namespace LibraryAuth
             if (string.IsNullOrWhiteSpace(TitleTextBox.Text) ||
                 string.IsNullOrWhiteSpace(AuthorTextBox.Text) ||
                 string.IsNullOrWhiteSpace(GenreTextBox.Text) ||
-                !int.TryParse(YearTextBox.Text, out int year))
+                !int.TryParse(YearTextBox.Text, out int year) ||
+                !int.TryParse(QuantityTextBox.Text, out int quantity) ||
+                quantity < 0)
             {
-                MessageBox.Show("Заполните все поля правильно.");
+                MessageBox.Show("Заполните все поля правильно. Количество не может быть отрицательным.");
                 return;
             }
 
@@ -42,32 +44,56 @@ namespace LibraryAuth
                 GenreTextBox.Text,
                 year);
 
+            book.Quantity = quantity;
+
             BooksStorage.Items.Add(book);
 
-            BooksGrid.Items.Refresh();
-            ClearFields();
+            try
+            {
+                FileManager.SaveBooks(BooksStorage.Items);
+                BooksGrid.Items.Refresh();
+                ClearFields();
 
-            MessageBox.Show("Книга добавлена. Нажмите «Сохранить изменения» для записи в файл.");
+                MessageBox.Show("Книга добавлена и сохранена.");
+            }
+            catch (Exception ex)
+            {
+                BooksStorage.Items.Remove(book);
+
+                MessageBox.Show("Ошибка сохранения: " + ex.Message);
+            }
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            if (BooksGrid.SelectedItem is Book book)
+            if (BooksGrid.SelectedItem is not Book book)
             {
-                if (string.IsNullOrWhiteSpace(TitleTextBox.Text) ||
-                    string.IsNullOrWhiteSpace(AuthorTextBox.Text) ||
-                    string.IsNullOrWhiteSpace(GenreTextBox.Text) ||
-                    !int.TryParse(YearTextBox.Text, out int year))
-                {
-                    MessageBox.Show("Заполните все поля правильно.");
-                    return;
-                }
-
-                book.Title = TitleTextBox.Text;
-                book.Author = AuthorTextBox.Text;
-                book.Genre = GenreTextBox.Text;
-                book.Year = year;
+                MessageBox.Show("Выберите книгу для изменения.");
+                return;
             }
+
+            if (string.IsNullOrWhiteSpace(TitleTextBox.Text) ||
+                string.IsNullOrWhiteSpace(AuthorTextBox.Text) ||
+                string.IsNullOrWhiteSpace(GenreTextBox.Text) ||
+                !int.TryParse(YearTextBox.Text, out int year) ||
+                !int.TryParse(QuantityTextBox.Text, out int quantity) ||
+                quantity < 0)
+            {
+                MessageBox.Show("Заполните все поля правильно. Количество не может быть отрицательным.");
+                return;
+            }
+
+            string oldTitle = book.Title;
+            string oldAuthor = book.Author;
+            string oldGenre = book.Genre;
+            int oldYear = book.Year;
+            int oldQuantity = book.Quantity;
+
+            book.Title = TitleTextBox.Text;
+            book.Author = AuthorTextBox.Text;
+            book.Genre = GenreTextBox.Text;
+            book.Year = year;
+            book.Quantity = quantity;
 
             try
             {
@@ -79,6 +105,14 @@ namespace LibraryAuth
             }
             catch (Exception ex)
             {
+                book.Title = oldTitle;
+                book.Author = oldAuthor;
+                book.Genre = oldGenre;
+                book.Year = oldYear;
+                book.Quantity = oldQuantity;
+
+                BooksGrid.Items.Refresh();
+
                 MessageBox.Show("Ошибка сохранения: " + ex.Message);
             }
         }
@@ -94,6 +128,7 @@ namespace LibraryAuth
             AuthorTextBox.Clear();
             GenreTextBox.Clear();
             YearTextBox.Clear();
+            QuantityTextBox.Text = "1";
 
             BooksGrid.SelectedItem = null;
         }
